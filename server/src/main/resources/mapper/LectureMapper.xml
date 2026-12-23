@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.LectureMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Lecture">
+        <id column="id" property="id"/>
+        <result column="course_id" property="courseId"/>
+        <result column="course_name" property="courseName"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="file_url" property="fileUrl"/>
+        <result column="type" property="type"/>
+        <result column="original_filename" property="originalFilename"/>
+        <result column="videos" property="videosJson"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="status" property="status"/>
+        <result column="approved_by" property="approvedBy"/>
+        <result column="approved_at" property="approvedAt"/>
+        <result column="reject_reason" property="rejectReason"/>
+    </resultMap>
+    <select id="findById" resultMap="BaseResultMap">SELECT * FROM lectures WHERE id = #{id}</select>
+    <select id="findAll" resultMap="BaseResultMap">SELECT * FROM lectures ORDER BY created_at DESC</select>
+    <select id="findByCourseId" resultMap="BaseResultMap">SELECT * FROM lectures WHERE course_id = #{courseId} ORDER BY created_at</select>
+    <select id="findByUserId" resultMap="BaseResultMap">SELECT * FROM lectures WHERE id IN (SELECT lecture_id FROM favorites WHERE user_id = #{userId})</select>
+    <select id="findPending" resultMap="BaseResultMap">SELECT * FROM lectures WHERE status = 'pending' ORDER BY created_at ASC</select>
+    <select id="findApproved" resultMap="BaseResultMap">SELECT * FROM lectures WHERE status = 'approved' ORDER BY created_at DESC</select>
+    <select id="findByStatus" resultMap="BaseResultMap">SELECT * FROM lectures WHERE status = #{status} ORDER BY created_at DESC</select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO lectures (course_id, course_name, title, content, file_url, type, original_filename, videos, status)
+        VALUES (#{courseId}, #{courseName}, #{title}, #{content}, #{fileUrl}, #{type}, #{originalFilename}, #{videosJson,javaType=java.lang.String,jdbcType=VARCHAR}, 'pending')
+    </insert>
+    <update id="update">
+        UPDATE lectures SET title = #{title}, content = #{content}, type = #{type}, course_name = #{courseName} WHERE id = #{id}
+    </update>
+    <update id="approve">
+        UPDATE lectures SET status = 'approved', approved_by = #{approvedBy}, approved_at = NOW() WHERE id = #{id}
+    </update>
+    <update id="reject">
+        UPDATE lectures SET status = 'rejected', reject_reason = #{rejectReason}, approved_at = NOW() WHERE id = #{id}
+    </update>
+    <update id="addVideos">
+        UPDATE lectures SET videos = #{videosJson}, updated_at = NOW() WHERE id = #{id}
+    </update>
+    <delete id="deleteById">DELETE FROM lectures WHERE id = #{id}</delete>
+    <update id="incrementViewCount">UPDATE lectures SET view_count = view_count + 1 WHERE id = #{id}</update>
+</mapper>

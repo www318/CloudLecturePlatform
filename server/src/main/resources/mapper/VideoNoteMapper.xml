@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.VideoNoteMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.VideoNote">
+        <id column="id" property="id"/>
+        <result column="lecture_id" property="lectureId"/>
+        <result column="user_id" property="userId"/>
+        <result column="timestamp" property="timestamp"/>
+        <result column="content" property="content"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    <select id="findById" resultMap="BaseResultMap">SELECT * FROM video_notes WHERE id = #{id}</select>
+    <select id="findByLectureId" resultMap="BaseResultMap">SELECT * FROM video_notes WHERE lecture_id = #{lectureId} ORDER BY timestamp</select>
+    <select id="findByLectureAndUser" resultMap="BaseResultMap">SELECT * FROM video_notes WHERE lecture_id = #{lectureId} AND user_id = #{userId} ORDER BY timestamp</select>
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.VideoNote" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO video_notes (lecture_id, user_id, timestamp, content) VALUES (#{lectureId}, #{userId}, #{timestamp}, #{content})
+    </insert>
+    <delete id="deleteById">DELETE FROM video_notes WHERE id = #{id}</delete>
+</mapper>

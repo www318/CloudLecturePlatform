@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.HistoryMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.History">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="lecture_id" property="lectureId"/>
+        <result column="course_id" property="courseId"/>
+        <result column="watch_duration" property="watchDuration"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <select id="findById" resultMap="BaseResultMap">SELECT * FROM history WHERE id = #{id}</select>
+    <select id="findByUserId" resultMap="BaseResultMap">SELECT * FROM history WHERE user_id = #{userId} ORDER BY created_at DESC</select>
+    <select id="findRecentByUserId" resultMap="BaseResultMap">SELECT * FROM history WHERE user_id = #{userId} ORDER BY created_at DESC LIMIT #{limit}</select>
+    
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.History" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO history (user_id, lecture_id, course_id, watch_duration) VALUES (#{userId}, #{lectureId}, #{courseId}, #{watchDuration})
+    </insert>
+    
+    <delete id="deleteByUserId">DELETE FROM history WHERE user_id = #{userId}</delete>
+    <delete id="deleteById">DELETE FROM history WHERE id = #{id}</delete>
+</mapper>

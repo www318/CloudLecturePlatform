@@ -1,0 +1,83 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: cloud-lecture-platform
+
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+      enabled: true
+
+  main:
+    banner-mode: off
+    lazy-initialization: false
+
+  mvc:
+    servlet:
+      load-on-startup: 1
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  data:
+    redis:
+      host: localhost
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DB:0}
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  elasticsearch:
+    enabled: true
+    uris: http://localhost:9200
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.cloudlecture.platform.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000
+
+file:
+  upload-path: ./uploads/
+  allowed-types: jpg,jpeg,png,gif,pdf,doc,docx,xlsx,ppt,pptx,tls,xxt,zip,rar,mp4,mov,avi,mkv,wmv
+  max-file-size: 500MB
+
+minio:
+  endpoint: ${MINIO_ENDPOINT}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket-name: ${MINIO_BUCKET_NAME:cloud-lecture}
+
+logging:
+  level:
+    com.cloudlecture.platform.mapper: info
+    org.springframework.web: info
+    org.springframework.web.servlet: info
+    org.springframework.boot.autoconfigure.web: info
+    com.cloudlecture.platform: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: ./logs/backend.log
+    max-size: 50MB
+    max-history: 10

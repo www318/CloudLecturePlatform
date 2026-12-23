@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.CourseRatingMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.CourseRating">
+        <id column="id" property="id"/>
+        <result column="course_id" property="courseId"/>
+        <result column="user_id" property="userId"/>
+        <result column="rating" property="rating"/>
+        <result column="review" property="review"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findByCourseId" resultMap="BaseResultMap">
+        SELECT * FROM course_ratings WHERE course_id = #{courseId} ORDER BY created_at DESC
+    </select>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM course_ratings WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+
+    <select id="findByCourseIdAndUserId" resultMap="BaseResultMap">
+        SELECT * FROM course_ratings WHERE course_id = #{courseId} AND user_id = #{userId}
+    </select>
+
+    <select id="findAverageRating" resultType="java.lang.Double">
+        SELECT AVG(rating) FROM course_ratings WHERE course_id = #{courseId}
+    </select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.CourseRating" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course_ratings (course_id, user_id, rating, review)
+        VALUES (#{courseId}, #{userId}, #{rating}, #{review})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.CourseRating">
+        UPDATE course_ratings SET rating = #{rating}, review = #{review}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">DELETE FROM course_ratings WHERE id = #{id}</delete>
+</mapper>

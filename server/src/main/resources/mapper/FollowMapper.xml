@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.FollowMapper">
+    
+    <insert id="insertFollow">
+        INSERT INTO follows (follower_id, following_id, created_at)
+        VALUES (#{followerId}, #{followingId}, NOW())
+    </insert>
+    
+    <delete id="deleteFollow">
+        DELETE FROM follows WHERE follower_id = #{followerId} AND following_id = #{followingId}
+    </delete>
+    
+    <select id="findFollow" resultType="com.cloudlecture.platform.entity.Follow">
+        SELECT * FROM follows WHERE follower_id = #{followerId} AND following_id = #{followingId}
+    </select>
+    
+    <select id="countFollowing" resultType="int">
+        SELECT COUNT(*) FROM follows WHERE follower_id = #{userId}
+    </select>
+    
+    <select id="countFollowers" resultType="int">
+        SELECT COUNT(*) FROM follows WHERE following_id = #{userId}
+    </select>
+    
+    <select id="findFollowingIds" resultType="java.lang.Long">
+        SELECT following_id FROM follows WHERE follower_id = #{userId} ORDER BY created_at DESC
+    </select>
+    
+    <select id="findFollowerIds" resultType="java.lang.Long">
+        SELECT follower_id FROM follows WHERE following_id = #{userId} ORDER BY created_at DESC
+    </select>
+    
+    <select id="isFollowing" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM follows WHERE follower_id = #{followerId} AND following_id = #{followingId}
+    </select>
+    
+</mapper>

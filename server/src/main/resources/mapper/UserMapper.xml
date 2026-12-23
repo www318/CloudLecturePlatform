@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cloudlecture.platform.mapper.UserMapper">
+
+    <resultMap id="UserResultMap" type="com.cloudlecture.platform.entity.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="role" column="role"/>
+        <result property="gender" column="gender"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="findByUsername" resultMap="UserResultMap">
+        SELECT * FROM users WHERE username = #{username}
+    </select>
+
+    <select id="findById" resultMap="UserResultMap">
+        SELECT * FROM users WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="UserResultMap">
+        SELECT * FROM users ORDER BY id DESC
+    </select>
+
+    <select id="existsByUsername" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM users WHERE username = #{username}
+    </select>
+
+    <select id="findByRole" resultMap="UserResultMap">
+        SELECT * FROM users WHERE role = #{role} ORDER BY id DESC
+    </select>
+
+    <select id="findUsernameById" resultType="String">
+        SELECT username FROM users WHERE id = #{id} LIMIT 1
+    </select>
+
+    <!-- Native query for more reliable username lookup -->
+    <select id="findUsernameByIdNative" resultType="String" statementType="STATEMENT">
+        SELECT username FROM users WHERE id = ${id}
+    </select>
+
+    <select id="findIdByUsername" resultType="Long">
+        SELECT id FROM users WHERE username = #{username}
+    </select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (username, password, role, gender, created_at)
+        VALUES (#{username}, #{password}, #{role}, #{gender}, #{createdAt})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM users WHERE id = #{id}
+    </delete>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.User">
+        UPDATE users
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="role != null">role = #{role},</if>
+            <if test="gender != null">gender = #{gender}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

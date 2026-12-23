@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.CourseFavoriteMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.CourseFavorite">
+        <id column="id" property="id"/>
+        <result column="course_id" property="courseId"/>
+        <result column="user_id" property="userId"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM course_favorites WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+
+    <select id="findByCourseId" resultMap="BaseResultMap">
+        SELECT * FROM course_favorites WHERE course_id = #{courseId}
+    </select>
+
+    <select id="findByCourseIdAndUserId" resultMap="BaseResultMap">
+        SELECT * FROM course_favorites WHERE course_id = #{courseId} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.CourseFavorite" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course_favorites (course_id, user_id) VALUES (#{courseId}, #{userId})
+    </insert>
+
+    <delete id="deleteById">DELETE FROM course_favorites WHERE id = #{id}</delete>
+
+    <delete id="deleteByCourseIdAndUserId">
+        DELETE FROM course_favorites WHERE course_id = #{courseId} AND user_id = #{userId}
+    </delete>
+</mapper>

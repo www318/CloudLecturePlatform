@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cloudlecture.platform.mapper.MedalMapper">
+
+    <resultMap id="MedalResultMap" type="com.cloudlecture.platform.entity.Medal">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="name" column="name"/>
+        <result property="icon" column="icon"/>
+        <result property="description" column="description"/>
+        <result property="type" column="type"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="findById" resultMap="MedalResultMap">
+        SELECT * FROM medals WHERE id = #{id}
+    </select>
+
+    <select id="findByUserId" resultMap="MedalResultMap">
+        SELECT * FROM medals WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM medals WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Medal" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO medals (user_id, name, icon, description, type, created_at)
+        VALUES (#{userId}, #{name}, #{icon}, #{description}, #{type}, #{createdAt})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Medal">
+        UPDATE medals
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="type != null">type = #{type}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM medals WHERE id = #{id}
+    </delete>
+
+</mapper>

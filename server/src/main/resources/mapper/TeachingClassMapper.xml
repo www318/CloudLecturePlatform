@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.TeachingClassMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Class">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="teacher_id" property="teacherId"/>
+        <result column="student_count" property="studentCount"/>
+        <result column="status" property="status"/>
+        <result column="lectures" property="lectures"/>
+        <result column="videos" property="videos"/>
+        <result column="course_id" property="courseId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    
+    <select id="findById" resultMap="BaseResultMap">SELECT * FROM classes WHERE id = #{id}</select>
+    <select id="findAll" resultMap="BaseResultMap">SELECT * FROM classes ORDER BY created_at DESC</select>
+    <select id="findByTeacherId" resultMap="BaseResultMap">SELECT * FROM classes WHERE teacher_id = #{teacherId}</select>
+    <select id="findByCourseId" resultMap="BaseResultMap">SELECT * FROM classes WHERE course_id = #{courseId}</select>
+    
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Class" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO classes (name, description, teacher_id, student_count, status, lectures, videos, course_id)
+        VALUES (#{name}, #{description}, #{teacherId}, #{studentCount}, #{status}, #{lectures}, #{videos}, #{courseId})
+    </insert>
+    
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Class">
+        UPDATE classes SET name = #{name}, description = #{description}, student_count = #{studentCount}, 
+                           status = #{status}, lectures = #{lectures}, videos = #{videos}, course_id = #{courseId}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">DELETE FROM classes WHERE id = #{id}</delete>
+</mapper>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.MessageMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Message">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="is_read" property="isRead"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <select id="findById" resultMap="BaseResultMap">SELECT * FROM messages WHERE id = #{id}</select>
+    <select id="findByUserId" resultMap="BaseResultMap">SELECT * FROM messages WHERE user_id = #{userId} OR user_id IS NULL ORDER BY created_at DESC</select>
+    <select id="findByUserIdWithLimit" resultMap="BaseResultMap">SELECT * FROM messages WHERE user_id = #{userId} OR user_id IS NULL ORDER BY created_at DESC LIMIT #{limit}</select>
+    <select id="countUnread" resultType="int">SELECT COUNT(*) FROM messages WHERE (user_id = #{userId} OR user_id IS NULL) AND is_read = FALSE</select>
+    <select id="countUnreadByUserId" resultType="int">SELECT COUNT(*) FROM messages WHERE user_id = #{userId} AND is_read = FALSE</select>
+    
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Message" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO messages (user_id, title, content, type, is_read) VALUES (#{userId}, #{title}, #{content}, #{type}, #{isRead})
+    </insert>
+    
+    <update id="markAsRead">UPDATE messages SET is_read = TRUE WHERE id = #{id}</update>
+    <update id="markAllAsRead">UPDATE messages SET is_read = TRUE WHERE user_id = #{userId}</update>
+    <delete id="deleteById">DELETE FROM messages WHERE id = #{id}</delete>
+</mapper>

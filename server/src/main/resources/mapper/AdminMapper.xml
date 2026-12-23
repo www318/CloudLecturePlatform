@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cloudlecture.platform.mapper.AdminMapper">
+
+    <resultMap id="AdminResultMap" type="com.cloudlecture.platform.entity.Admin">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="name" column="name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="level" column="level"/>
+        <result property="adminType" column="admin_type"/>
+        <result property="permissions" column="permissions"/>
+        <result property="isSuperAdmin" column="is_super_admin"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="AdminResultMap">
+        SELECT * FROM admins WHERE user_id = #{userId}
+    </select>
+
+    <select id="findById" resultMap="AdminResultMap">
+        SELECT * FROM admins WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="AdminResultMap">
+        SELECT * FROM admins ORDER BY level ASC, created_at DESC
+    </select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Admin" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO admins (user_id, name, avatar, level, admin_type, permissions, is_super_admin, created_at, updated_at)
+        VALUES (#{userId}, #{name}, #{avatar}, #{level}, #{adminType}, #{permissions}, #{isSuperAdmin}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Admin">
+        UPDATE admins
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="adminType != null">admin_type = #{adminType},</if>
+            <if test="permissions != null">permissions = #{permissions},</if>
+            <if test="isSuperAdmin != null">is_super_admin = #{isSuperAdmin},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM admins WHERE id = #{id}
+    </delete>
+
+</mapper>

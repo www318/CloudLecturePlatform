@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.FaqMapper">
+
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Faq">
+        <id column="id" property="id"/>
+        <result column="question" property="question"/>
+        <result column="answer" property="answer"/>
+        <result column="category" property="category"/>
+        <result column="keywords" property="keywords"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="useful_count" property="usefulCount"/>
+        <result column="not_useful_count" property="notUsefulCount"/>
+        <result column="status" property="status"/>
+        <result column="creator_id" property="creatorId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Faq" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO faq (question, answer, category, keywords, status, creator_id)
+        VALUES (#{question}, #{answer}, #{category}, #{keywords}, #{status}, #{creatorId})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Faq">
+        UPDATE faq
+        <set>
+            <if test="question != null">question = #{question},</if>
+            <if test="answer != null">answer = #{answer},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="keywords != null">keywords = #{keywords},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM faq WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM faq WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM faq WHERE status = 'active' ORDER BY view_count DESC, created_at DESC
+    </select>
+
+    <select id="findByCategory" resultMap="BaseResultMap">
+        SELECT * FROM faq 
+        WHERE category = #{category} AND status = 'active' 
+        ORDER BY view_count DESC
+    </select>
+
+    <select id="searchByKeyword" resultMap="BaseResultMap">
+        SELECT * FROM faq 
+        WHERE status = 'active' 
+        AND (question LIKE CONCAT('%', #{keyword}, '%') 
+             OR answer LIKE CONCAT('%', #{keyword}, '%')
+             OR keywords LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY view_count DESC
+    </select>
+
+    <select id="findHotFaqs" resultMap="BaseResultMap">
+        SELECT * FROM faq 
+        WHERE status = 'active' 
+        ORDER BY view_count DESC 
+        LIMIT #{limit}
+    </select>
+
+    <update id="incrementViewCount">
+        UPDATE faq SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementUsefulCount">
+        UPDATE faq SET useful_count = useful_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementNotUsefulCount">
+        UPDATE faq SET not_useful_count = not_useful_count + 1 WHERE id = #{id}
+    </update>
+
+    <select id="getCategories" resultType="map">
+        SELECT category as name, COUNT(*) as count 
+        FROM faq 
+        WHERE status = 'active' 
+        GROUP BY category
+    </select>
+
+</mapper>

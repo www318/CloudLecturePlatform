@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.FriendRequestMapper">
+
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.FriendRequest">
+        <id column="id" property="id"/>
+        <result column="from_user_id" property="fromUserId"/>
+        <result column="to_user_id" property="toUserId"/>
+        <result column="message" property="message"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM friend_requests WHERE id = #{id}
+    </select>
+
+    <select id="findPendingByToUserId" resultMap="BaseResultMap">
+        SELECT * FROM friend_requests WHERE to_user_id = #{userId} AND status = 'pending'
+    </select>
+
+    <select id="findPendingByFromUserId" resultMap="BaseResultMap">
+        SELECT * FROM friend_requests WHERE from_user_id = #{userId} AND status = 'pending'
+    </select>
+
+    <select id="findExistingRequest" resultMap="BaseResultMap">
+        SELECT * FROM friend_requests 
+        WHERE ((from_user_id = #{fromUserId} AND to_user_id = #{toUserId}) 
+           OR (from_user_id = #{toUserId} AND to_user_id = #{fromUserId}))
+        AND status = 'pending'
+    </select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.FriendRequest" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO friend_requests (from_user_id, to_user_id, message, status)
+        VALUES (#{fromUserId}, #{toUserId}, #{message}, 'pending')
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE friend_requests SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+</mapper>

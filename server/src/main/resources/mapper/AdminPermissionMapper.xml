@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cloudlecture.platform.mapper.AdminPermissionMapper">
+
+    <resultMap id="AdminPermissionResultMap" type="com.cloudlecture.platform.entity.AdminPermission">
+        <id property="id" column="id"/>
+        <result property="adminId" column="admin_id"/>
+        <result property="resourceType" column="resource_type"/>
+        <result property="resourceId" column="resource_id"/>
+        <result property="action" column="action"/>
+        <result property="granted" column="granted"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="expiresAt" column="expires_at"/>
+    </resultMap>
+
+    <select id="findById" resultMap="AdminPermissionResultMap">
+        SELECT * FROM admin_permissions WHERE id = #{id}
+    </select>
+
+    <select id="findByAdminId" resultMap="AdminPermissionResultMap">
+        SELECT * FROM admin_permissions WHERE admin_id = #{adminId}
+    </select>
+
+    <select id="findByAdminIdAndResourceType" resultMap="AdminPermissionResultMap">
+        SELECT * FROM admin_permissions WHERE admin_id = #{adminId} AND resource_type = #{resourceType}
+    </select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.AdminPermission" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO admin_permissions (admin_id, resource_type, resource_id, action, granted, created_at, expires_at)
+        VALUES (#{adminId}, #{resourceType}, #{resourceId}, #{action}, #{granted}, #{createdAt}, #{expiresAt})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.AdminPermission">
+        UPDATE admin_permissions
+        <set>
+            <if test="resourceType != null">resource_type = #{resourceType},</if>
+            <if test="resourceId != null">resource_id = #{resourceId},</if>
+            <if test="action != null">action = #{action},</if>
+            <if test="granted != null">granted = #{granted},</if>
+            <if test="expiresAt != null">expires_at = #{expiresAt}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM admin_permissions WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByAdminId">
+        DELETE FROM admin_permissions WHERE admin_id = #{adminId}
+    </delete>
+
+    <delete id="deleteByAdminIdAndResourceType">
+        DELETE FROM admin_permissions WHERE admin_id = #{adminId} AND resource_type = #{resourceType}
+    </delete>
+
+</mapper>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.GradeMapper">
+
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Grade">
+        <id column="id" property="id"/>
+        <result column="submission_id" property="submissionId"/>
+        <result column="score" property="score"/>
+        <result column="comment" property="comment"/>
+        <result column="graded_by" property="gradedBy"/>
+        <result column="graded_at" property="gradedAt"/>
+    </resultMap>
+
+    <resultMap id="WithInfoResultMap" type="com.cloudlecture.platform.entity.Grade" extends="BaseResultMap">
+        <result column="homework_title" property="homeworkTitle"/>
+        <result column="course_name" property="courseName"/>
+        <result column="student_name" property="studentName"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Grade" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO grades (submission_id, score, comment, graded_by)
+        VALUES (#{submissionId}, #{score}, #{comment}, #{gradedBy})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Grade">
+        UPDATE grades
+        <set>
+            <if test="score != null">score = #{score},</if>
+            <if test="comment != null">comment = #{comment},</if>
+            graded_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM grades WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM grades WHERE id = #{id}
+    </select>
+
+    <select id="findBySubmissionId" resultMap="BaseResultMap">
+        SELECT * FROM grades WHERE submission_id = #{submissionId}
+    </select>
+
+    <select id="findByCourseId" resultMap="WithInfoResultMap">
+        SELECT
+            g.*,
+            h.title AS homework_title,
+            c.name AS course_name,
+            s.name AS student_name
+        FROM grades g
+        LEFT JOIN submissions sub ON g.submission_id = sub.id
+        LEFT JOIN homework h ON sub.homework_id = h.id
+        LEFT JOIN courses c ON h.course_id = c.id
+        LEFT JOIN students s ON sub.student_id = s.id
+        WHERE h.course_id = #{courseId}
+        ORDER BY g.graded_at DESC
+    </select>
+
+    <select id="findByStudentId" resultMap="WithInfoResultMap">
+        SELECT
+            g.*,
+            h.title AS homework_title,
+            c.name AS course_name,
+            s.name AS student_name
+        FROM grades g
+        LEFT JOIN submissions sub ON g.submission_id = sub.id
+        LEFT JOIN homework h ON sub.homework_id = h.id
+        LEFT JOIN courses c ON h.course_id = c.id
+        LEFT JOIN students s ON sub.student_id = s.id
+        WHERE sub.student_id = #{studentId}
+        ORDER BY g.graded_at DESC
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM grades ORDER BY graded_at DESC
+    </select>
+
+</mapper>

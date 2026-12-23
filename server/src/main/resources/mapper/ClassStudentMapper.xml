@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.ClassStudentMapper">
+
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.ClassStudent">
+        <id column="id" property="id"/>
+        <result column="class_id" property="classId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="status" property="status"/>
+        <result column="joined_at" property="joinedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <resultMap id="WithStudentResultMap" type="com.cloudlecture.platform.entity.ClassStudent" extends="BaseResultMap">
+        <result column="student_name" property="studentName"/>
+        <result column="student_id_number" property="studentIdNumber"/>
+        <result column="class_name" property="className"/>
+        <result column="username" property="username"/>
+        <result column="avatar" property="avatar"/>
+        <result column="level" property="level"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM class_students WHERE id = #{id}
+    </select>
+
+    <select id="findByClassId" resultMap="WithStudentResultMap">
+        SELECT cs.*, s.name as student_name, s.id as student_id_number, c.name as class_name,
+               u.username as username, s.avatar as avatar, s.level as level
+        FROM class_students cs
+        LEFT JOIN students s ON cs.student_id = s.id
+        LEFT JOIN users u ON s.user_id = u.id
+        LEFT JOIN classes c ON cs.class_id = c.id
+        WHERE cs.class_id = #{classId}
+        ORDER BY cs.joined_at DESC
+    </select>
+
+    <select id="findByStudentId" resultMap="WithStudentResultMap">
+        SELECT cs.*, s.name as student_name, s.id as student_id_number, c.name as class_name,
+               u.username as username, s.avatar as avatar, s.level as level
+        FROM class_students cs
+        LEFT JOIN students s ON cs.student_id = s.id
+        LEFT JOIN users u ON s.user_id = u.id
+        LEFT JOIN classes c ON cs.class_id = c.id
+        WHERE cs.student_id = #{studentId}
+        ORDER BY cs.joined_at DESC
+    </select>
+
+    <select id="findByClassIdAndStudentId" resultMap="BaseResultMap">
+        SELECT * FROM class_students 
+        WHERE class_id = #{classId} AND student_id = #{studentId}
+        LIMIT 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO class_students (class_id, student_id, status, joined_at, created_at, updated_at)
+        VALUES (#{classId}, #{studentId}, #{status, jdbcType=VARCHAR}, NOW(), NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE class_students
+        <set>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM class_students WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByClassIdAndStudentId">
+        DELETE FROM class_students WHERE class_id = #{classId} AND student_id = #{studentId}
+    </delete>
+
+    <select id="countByClassId" resultType="int">
+        SELECT COUNT(*) FROM class_students WHERE class_id = #{classId} AND status = 'active'
+    </select>
+
+    <select id="countByStudentId" resultType="int">
+        SELECT COUNT(*) FROM class_students WHERE student_id = #{studentId} AND status = 'active'
+    </select>
+
+</mapper>

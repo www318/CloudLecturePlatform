@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.ForumMapper">
+
+    <!-- ============ Post operations ============ -->
+    <insert id="insertPost" parameterType="com.cloudlecture.platform.entity.ForumPost" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO forum_post (user_id, title, content, category, tags, view_count, like_count, reply_count, status, is_top, is_essence, created_at, updated_at)
+        VALUES (#{userId}, #{title}, #{content}, #{category}, #{tags}, #{viewCount}, #{likeCount}, #{replyCount}, #{status}, #{isTop}, #{isEssence}, NOW(), NOW())
+    </insert>
+
+    <update id="updatePost" parameterType="com.cloudlecture.platform.entity.ForumPost">
+        UPDATE forum_post
+        SET title = #{title}, content = #{content}, category = #{category}, tags = #{tags}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="deletePost">
+        UPDATE forum_post SET status = 'deleted' WHERE id = #{id}
+    </update>
+
+    <select id="findPostById" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.id = #{id}
+    </select>
+
+    <select id="findAllPosts" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.status IN ('approved', 'published')
+        ORDER BY fp.is_top DESC, fp.created_at DESC
+    </select>
+
+    <select id="findPostsByCategory" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.status IN ('approved', 'published') AND fp.category = #{category}
+        ORDER BY fp.is_top DESC, fp.created_at DESC
+    </select>
+
+    <select id="findPostsByUserId" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.user_id = #{userId} AND fp.status != 'deleted'
+        ORDER BY fp.created_at DESC
+    </select>
+
+    <select id="findTopPosts" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.status IN ('approved', 'published') AND (fp.is_top = 1 OR fp.is_essence = 1)
+        ORDER BY fp.is_top DESC, fp.created_at DESC
+    </select>
+
+    <update id="incrementViewCount">
+        UPDATE forum_post SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementLikeCount">
+        UPDATE forum_post SET like_count = like_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementLikeCount">
+        UPDATE forum_post SET like_count = like_count - 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementReplyCount">
+        UPDATE forum_post SET reply_count = reply_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementReplyCount">
+        UPDATE forum_post SET reply_count = reply_count - 1 WHERE id = #{id}
+    </update>
+
+    <update id="updatePostStatus">
+        UPDATE forum_post 
+        SET status = #{status}, 
+            updated_at = NOW(),
+            review_time = CASE WHEN #{status} IN ('approved', 'rejected') THEN NOW() ELSE review_time END,
+            reviewer_id = CASE WHEN #{status} IN ('approved', 'rejected') THEN #{reviewerId} ELSE reviewer_id END,
+            reject_reason = CASE WHEN #{status} = 'rejected' THEN #{rejectReason} ELSE reject_reason END
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePostTop">
+        UPDATE forum_post SET is_top = #{isTop}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updatePostEssence">
+        UPDATE forum_post SET is_essence = #{isEssence}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- Admin moderation -->
+    <select id="findPendingPosts" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.status = 'pending'
+        ORDER BY fp.created_at ASC
+    </select>
+
+    <select id="findAllPostsForAdmin" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.status != 'deleted'
+        ORDER BY fp.created_at DESC
+    </select>
+
+    <!-- ============ Comment operations ============ -->
+    <insert id="insertComment" parameterType="com.cloudlecture.platform.entity.ForumComment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO forum_comment (post_id, user_id, parent_id, content, like_count, status, created_at, updated_at)
+        VALUES (#{postId}, #{userId}, #{parentId}, #{content}, #{likeCount}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="updateComment" parameterType="com.cloudlecture.platform.entity.ForumComment">
+        UPDATE forum_comment SET content = #{content}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="deleteComment">
+        UPDATE forum_comment SET status = 'deleted' WHERE id = #{id}
+    </update>
+
+    <select id="findCommentById" resultType="com.cloudlecture.platform.entity.ForumComment">
+        SELECT fc.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole,
+               p.username as parentUsername
+        FROM forum_comment fc
+        LEFT JOIN users u ON fc.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        LEFT JOIN users p ON fc.parent_id IS NOT NULL AND p.id = (SELECT user_id FROM forum_comment WHERE id = fc.parent_id)
+        WHERE fc.id = #{id}
+    </select>
+
+    <select id="findCommentsByPostId" resultType="com.cloudlecture.platform.entity.ForumComment">
+        SELECT fc.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole,
+               p.username as parentUsername
+        FROM forum_comment fc
+        LEFT JOIN users u ON fc.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        LEFT JOIN users p ON fc.parent_id IS NOT NULL AND p.id = (SELECT user_id FROM forum_comment WHERE id = fc.parent_id)
+        WHERE fc.post_id = #{postId} AND fc.status = 'published'
+        ORDER BY fc.created_at ASC
+    </select>
+
+    <select id="findCommentsByUserId" resultType="com.cloudlecture.platform.entity.ForumComment">
+        SELECT fc.*, COALESCE(s.name, t.name, a.name) as username, 
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_comment fc
+        LEFT JOIN users u ON fc.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fc.user_id = #{userId}
+        ORDER BY fc.created_at DESC
+    </select>
+
+    <update id="incrementCommentLikeCount">
+        UPDATE forum_comment SET like_count = like_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementCommentLikeCount">
+        UPDATE forum_comment SET like_count = like_count - 1 WHERE id = #{id}
+    </update>
+
+    <update id="updateCommentStatus">
+        UPDATE forum_comment SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- ============ Like operations ============ -->
+    <insert id="insertLike">
+        INSERT INTO forum_like (user_id, target_id, target_type, created_at)
+        VALUES (#{userId}, #{targetId}, #{targetType}, NOW())
+    </insert>
+
+    <delete id="deleteLike">
+        DELETE FROM forum_like WHERE user_id = #{userId} AND target_id = #{targetId} AND target_type = #{targetType}
+    </delete>
+
+    <select id="findLikeByUserAndTarget" resultType="int">
+        SELECT COUNT(*) FROM forum_like WHERE user_id = #{userId} AND target_id = #{targetId} AND target_type = #{targetType}
+    </select>
+
+    <select id="countPostLikes" resultType="int">
+        SELECT COUNT(*) FROM forum_like WHERE target_id = #{postId} AND target_type = 'post'
+    </select>
+
+    <select id="countCommentLikes" resultType="int">
+        SELECT COUNT(*) FROM forum_like WHERE target_id = #{commentId} AND target_type = 'comment'
+    </select>
+
+    <!-- ============ Search operations ============ -->
+    <select id="searchPosts" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username,
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.status IN ('approved', 'published') 
+        AND (fp.title LIKE CONCAT('%', #{keyword}, '%') OR fp.content LIKE CONCAT('%', #{keyword}, '%') OR fp.tags LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY fp.created_at DESC
+    </select>
+
+    <select id="findHotPosts" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username,
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.status IN ('approved', 'published')
+        ORDER BY fp.like_count DESC, fp.reply_count DESC, fp.view_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findLatestPosts" resultType="com.cloudlecture.platform.entity.ForumPost">
+        SELECT fp.*, COALESCE(s.name, t.name, a.name) as username,
+               COALESCE(s.avatar, t.avatar, a.avatar) as userAvatar,
+               CASE 
+                   WHEN a.id IS NOT NULL THEN 'admin'
+                   WHEN t.id IS NOT NULL THEN 'teacher'
+                   ELSE 'student'
+               END as userRole
+        FROM forum_post fp
+        LEFT JOIN users u ON fp.user_id = u.id
+        LEFT JOIN admins a ON u.id = a.user_id
+        LEFT JOIN teachers t ON u.id = t.user_id
+        LEFT JOIN students s ON u.id = s.user_id
+        WHERE fp.status IN ('approved', 'published')
+        ORDER BY fp.created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- ============ Report operations ============ -->
+    <insert id="insertReport">
+        INSERT INTO forum_report (target_id, user_id, target_type, reason, created_at)
+        VALUES (#{targetId}, #{userId}, #{targetType}, #{reason}, NOW())
+    </insert>
+
+    <!-- ============ Statistics ============ -->
+    <select id="countPosts" resultType="int">
+        SELECT COUNT(*) FROM forum_post WHERE status = 'published'
+    </select>
+
+    <select id="countComments" resultType="int">
+        SELECT COUNT(*) FROM forum_comment WHERE status = 'published'
+    </select>
+
+    <select id="countActiveUsers" resultType="int">
+        SELECT COUNT(DISTINCT user_id) FROM forum_post WHERE status = 'published'
+    </select>
+
+</mapper>

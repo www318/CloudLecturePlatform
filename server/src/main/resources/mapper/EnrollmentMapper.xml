@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.EnrollmentMapper">
+
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Enrollment">
+        <id column="id" property="id"/>
+        <result column="course_id" property="courseId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="status" property="status"/>
+        <result column="enrolled_at" property="enrolledAt"/>
+        <result column="completed_at" property="completedAt"/>
+    </resultMap>
+
+    <resultMap id="WithCourseResultMap" type="com.cloudlecture.platform.entity.Enrollment" extends="BaseResultMap">
+        <result column="course_name" property="courseName"/>
+        <result column="course_description" property="courseDescription"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Enrollment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO enrollments (course_id, student_id, status, enrolled_at)
+        VALUES (#{courseId}, #{studentId}, #{status}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Enrollment">
+        UPDATE enrollments
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="completedAt != null">completed_at = #{completedAt},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM enrollments WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM enrollments WHERE id = #{id}
+    </select>
+
+    <select id="findByStudentId" resultMap="WithCourseResultMap">
+        SELECT
+            e.*,
+            c.name AS course_name,
+            c.description AS course_description
+        FROM enrollments e
+        LEFT JOIN courses c ON e.course_id = c.id
+        WHERE e.student_id = #{studentId} AND e.status != 'dropped'
+        ORDER BY e.enrolled_at DESC
+    </select>
+
+    <select id="findByCourseId" resultMap="BaseResultMap">
+        SELECT * FROM enrollments WHERE course_id = #{courseId} ORDER BY enrolled_at DESC
+    </select>
+
+    <select id="findByCourseIdAndStudentId" resultMap="BaseResultMap">
+        SELECT * FROM enrollments
+        WHERE course_id = #{courseId} AND student_id = #{studentId}
+    </select>
+
+    <select id="countByCourseId" resultType="int">
+        SELECT COUNT(*) FROM enrollments WHERE course_id = #{courseId} AND status = 'active'
+    </select>
+
+    <select id="countByStudentId" resultType="int">
+        SELECT COUNT(*) FROM enrollments WHERE student_id = #{studentId} AND status = 'active'
+    </select>
+
+    <select id="existsByCourseIdAndStudentId" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM enrollments
+        WHERE course_id = #{courseId} AND student_id = #{studentId} AND status != 'dropped'
+    </select>
+
+</mapper>

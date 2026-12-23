@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cloudlecture.platform.mapper.CommentMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Comment">
+        <id property="id" column="id"/>
+        <result property="lectureId" column="lecture_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="content" column="content"/>
+        <result property="rating" column="rating"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">SELECT * FROM comments WHERE id = #{id}</select>
+    <select id="findByLectureId" resultMap="BaseResultMap">SELECT * FROM comments WHERE lecture_id = #{lectureId} ORDER BY created_at DESC</select>
+    <select id="findByUserId" resultMap="BaseResultMap">SELECT * FROM comments WHERE user_id = #{userId} ORDER BY created_at DESC</select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Comment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO comments (lecture_id, user_id, content, rating, created_at)
+        VALUES (#{lectureId}, #{userId}, #{content}, #{rating}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Comment">
+        UPDATE comments SET content = #{content}, rating = #{rating} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">DELETE FROM comments WHERE id = #{id}</delete>
+</mapper>

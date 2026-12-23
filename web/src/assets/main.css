@@ -1,0 +1,89 @@
+/* Reset or global styles */
+:root {
+  --el-color-primary: #409EFF;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f5f7fa;
+}
+
+#app {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+
+/* Utility Classes */
+.mr-4 { margin-right: 4px; }
+.mr-8 { margin-right: 8px; }
+.mr-10 { margin-right: 10px; }
+.mr-16 { margin-right: 16px; }
+.mr-20 { margin-right: 20px; }
+
+.ml-4 { margin-left: 4px; }
+.ml-10 { margin-left: 10px; }
+.ml-20 { margin-left: 20px; }
+.ml-auto { margin-left: auto; }
+
+.mt-10 { margin-top: 10px; }
+.mt-20 { margin-top: 20px; }
+.mt-24 { margin-top: 24px; }
+.mt-32 { margin-top: 32px; }
+.mt-40 { margin-top: 40px; }
+
+.mb-12 { margin-bottom: 12px; }
+
+.text-right { text-align: right; }
+.text-danger { color: var(--el-color-danger); }
+
+/* Common Transitions */
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* 🍃 自然化全局增强 */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 移除不需要过渡的元素，防止抖动 */
+img, svg, .el-table *, .el-loading-mask * {
+  transition: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* 全局滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.el-button {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.el-button:active {
+  transform: scale(0.95);
+}
+
+.el-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}

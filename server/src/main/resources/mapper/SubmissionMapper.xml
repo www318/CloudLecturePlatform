@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.SubmissionMapper">
+
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Submission">
+        <id column="id" property="id"/>
+        <result column="homework_id" property="homeworkId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="content" property="content"/>
+        <result column="file_url" property="fileUrl"/>
+        <result column="image_urls" property="imageUrls"/>
+        <result column="attachment_urls" property="attachmentUrls"/>
+        <result column="original_attachment_names" property="originalAttachmentNames"/>
+        <result column="status" property="status"/>
+        <result column="submitted_at" property="submittedAt"/>
+    </resultMap>
+
+    <resultMap id="WithHomeworkResultMap" type="com.cloudlecture.platform.entity.Submission" extends="BaseResultMap">
+        <result column="homework_title" property="homeworkTitle"/>
+        <result column="homework_description" property="homeworkDescription"/>
+        <result column="homework_deadline" property="homeworkDeadline"/>
+    </resultMap>
+
+    <resultMap id="WithGradeResultMap" type="com.cloudlecture.platform.entity.Submission" extends="WithHomeworkResultMap">
+        <result column="student_name" property="studentName"/>
+        <result column="score" property="score"/>
+        <result column="comment" property="comment"/>
+        <result column="graded_by" property="gradedBy"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Submission" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO submissions (homework_id, student_id, content, file_url, image_urls, attachment_urls, original_attachment_names, status)
+        VALUES (#{homeworkId}, #{studentId}, #{content}, #{fileUrl}, #{imageUrls}, #{attachmentUrls}, #{originalAttachmentNames}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Submission">
+        UPDATE submissions
+        <set>
+            <if test="content != null">content = #{content},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="imageUrls != null">image_urls = #{imageUrls},</if>
+            <if test="attachmentUrls != null">attachment_urls = #{attachmentUrls},</if>
+            <if test="originalAttachmentNames != null">original_attachment_names = #{originalAttachmentNames},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="comment != null">comment = #{comment},</if>
+            <if test="status != null">status = #{status},</if>
+            submitted_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM submissions WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM submissions WHERE id = #{id}
+    </select>
+
+    <select id="findByStudentId" resultMap="WithHomeworkResultMap">
+        SELECT
+            s.*,
+            h.title AS homework_title,
+            h.description AS homework_description,
+            h.deadline AS homework_deadline
+        FROM submissions s
+        LEFT JOIN homework h ON s.homework_id = h.id
+        WHERE s.student_id = #{studentId}
+        ORDER BY s.submitted_at DESC
+    </select>
+
+    <select id="findByHomeworkId" resultMap="BaseResultMap">
+        SELECT * FROM submissions WHERE homework_id = #{homeworkId} ORDER BY submitted_at DESC
+    </select>
+
+    <select id="findByHomeworkIdAndStudentId" resultMap="BaseResultMap">
+        SELECT * FROM submissions
+        WHERE homework_id = #{homeworkId} AND student_id = #{studentId}
+    </select>
+
+    <select id="findByHomeworkIdWithGrades" resultMap="WithGradeResultMap">
+        SELECT
+            s.*,
+            h.title AS homework_title,
+            h.description AS homework_description,
+            h.deadline AS homework_deadline,
+            st.name AS student_name,
+            g.score,
+            g.comment,
+            t.name AS graded_by
+        FROM submissions s
+        LEFT JOIN homework h ON s.homework_id = h.id
+        LEFT JOIN students st ON s.student_id = st.id
+        LEFT JOIN grades g ON s.id = g.submission_id
+        LEFT JOIN teachers t ON g.graded_by = t.id
+        WHERE s.homework_id = #{homeworkId}
+        ORDER BY s.submitted_at DESC
+    </select>
+
+    <select id="countByHomeworkId" resultType="int">
+        SELECT COUNT(*) FROM submissions WHERE homework_id = #{homeworkId}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM submissions ORDER BY id
+    </select>
+
+    <update id="updateScoreAndComment" parameterType="map">
+        UPDATE submissions
+        SET status = 'graded'
+        <if test="score != null">, score = #{score}</if>
+        <if test="comment != null">, comment = #{comment}</if>
+        WHERE id = #{id}
+        AND (status IS NULL OR status != 'graded')
+    </update>
+
+</mapper>

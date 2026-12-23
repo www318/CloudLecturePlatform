@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.ShareMapper">
+
+    <resultMap id="ShareResultMap" type="com.cloudlecture.platform.entity.Share">
+        <id property="id" column="id"/>
+        <result property="lectureId" column="lecture_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="shareType" column="share_type"/>
+        <result property="shareCode" column="share_code"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="expiresAt" column="expires_at"/>
+        <result property="isActive" column="is_active"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Share" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO shares (lecture_id, student_id, share_type, share_code, remark, created_at, expires_at, is_active)
+        VALUES (#{lectureId}, #{studentId}, #{shareType}, #{shareCode}, #{remark}, #{createdAt}, #{expiresAt}, #{isActive})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM shares WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultMap="ShareResultMap">
+        SELECT * FROM shares WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="ShareResultMap">
+        SELECT * FROM shares ORDER BY created_at DESC
+    </select>
+
+    <select id="findByLectureId" resultMap="ShareResultMap">
+        SELECT * FROM shares WHERE lecture_id = #{lectureId} AND is_active = true ORDER BY created_at DESC
+    </select>
+
+    <select id="findByStudentId" resultMap="ShareResultMap">
+        SELECT * FROM shares WHERE student_id = #{studentId} AND is_active = true ORDER BY created_at DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cloudlecture.platform.mapper.StudentMapper">
+
+    <resultMap id="StudentResultMap" type="com.cloudlecture.platform.entity.Student">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="name" column="name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="level" column="level"/>
+        <result property="classId" column="class_id"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="StudentResultMap">
+        SELECT * FROM students WHERE user_id = #{userId}
+    </select>
+
+    <select id="findById" resultMap="StudentResultMap">
+        SELECT * FROM students WHERE id = #{id}
+    </select>
+
+    <select id="findByUsername" resultMap="StudentResultMap">
+        SELECT s.* FROM students s 
+        JOIN users u ON s.user_id = u.id 
+        WHERE u.username = #{username}
+    </select>
+
+    <select id="findAll" resultMap="StudentResultMap">
+        SELECT * FROM students ORDER BY id
+    </select>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Student" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO students (user_id, name, avatar, level, class_id, created_at)
+        VALUES (#{userId}, #{name}, #{avatar}, #{level}, #{classId}, #{createdAt})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Student">
+        UPDATE students
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="classId != null">class_id = #{classId}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

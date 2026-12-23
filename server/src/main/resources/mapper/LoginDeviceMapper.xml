@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.LoginDeviceMapper">
+
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.LoginDevice">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="device_name" property="deviceName"/>
+        <result column="device_token" property="deviceToken"/>
+        <result column="last_active" property="lastActive"/>
+        <result column="is_current" property="isCurrent"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM login_devices WHERE id = #{id}
+    </select>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM login_devices WHERE user_id = #{userId} ORDER BY last_active DESC
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM login_devices ORDER BY last_active DESC
+    </select>
+
+    <select id="findByUserIdAndDeviceToken" resultMap="BaseResultMap">
+        SELECT * FROM login_devices WHERE user_id = #{userId} AND device_token = #{deviceToken}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO login_devices (user_id, device_name, device_token, last_active, is_current, created_at)
+        VALUES (#{userId}, #{deviceName}, #{deviceToken}, #{lastActive}, #{isCurrent}, #{createdAt})
+    </insert>
+
+    <update id="update">
+        UPDATE login_devices
+        <set>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="deviceToken != null">device_token = #{deviceToken},</if>
+            <if test="lastActive != null">last_active = #{lastActive},</if>
+            <if test="isCurrent != null">is_current = #{isCurrent}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateLastActive">
+        UPDATE login_devices
+        SET last_active = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="setAllOffline">
+        UPDATE login_devices
+        SET is_current = FALSE
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="setCurrentDevice">
+        UPDATE login_devices
+        SET is_current = #{isCurrent}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM login_devices WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByUserId">
+        DELETE FROM login_devices WHERE user_id = #{userId}
+    </delete>
+
+    <select id="countByUserId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM login_devices WHERE user_id = #{userId}
+    </select>
+
+</mapper>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.HomeworkMapper">
+
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Homework">
+        <id column="id" property="id"/>
+        <result column="course_id" property="courseId"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="deadline" property="deadline"/>
+        <result column="max_score" property="maxScore"/>
+        <result column="attachment_urls" property="attachmentUrls"/>
+        <result column="attachment_original_names" property="attachmentOriginalNames"/>
+        <result column="image_urls" property="imageUrls"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <resultMap id="WithCourseResultMap" type="com.cloudlecture.platform.entity.Homework" extends="BaseResultMap">
+        <result column="course_name" property="courseName"/>
+        <result column="submission_count" property="submissionCount"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Homework" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO homework (course_id, title, description, deadline, max_score, attachment_urls, attachment_original_names, image_urls)
+        VALUES (#{courseId}, #{title}, #{description}, #{deadline}, #{maxScore}, #{attachmentUrls}, #{attachmentOriginalNames}, #{imageUrls})
+    </insert>
+
+    <update id="update" parameterType="com.cloudlecture.platform.entity.Homework">
+        UPDATE homework
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="deadline != null">deadline = #{deadline},</if>
+            <if test="maxScore != null">max_score = #{maxScore},</if>
+            <if test="attachmentUrls != null">attachment_urls = #{attachmentUrls},</if>
+            <if test="attachmentOriginalNames != null">attachment_original_names = #{attachmentOriginalNames},</if>
+            <if test="imageUrls != null">image_urls = #{imageUrls},</if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM homework WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM homework WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM homework ORDER BY created_at DESC
+    </select>
+
+    <select id="findByCourseId" resultMap="BaseResultMap">
+        SELECT * FROM homework WHERE course_id = #{courseId} ORDER BY deadline ASC
+    </select>
+
+    <select id="findByCourseIdWithCourseInfo" resultMap="WithCourseResultMap">
+        SELECT
+            h.*,
+            c.name AS course_name,
+            (SELECT COUNT(*) FROM submissions WHERE homework_id = h.id) AS submission_count
+        FROM homework h
+        LEFT JOIN courses c ON h.course_id = c.id
+        WHERE h.course_id = #{courseId}
+        ORDER BY h.deadline ASC
+    </select>
+
+    <select id="countByCourseId" resultType="int">
+        SELECT COUNT(*) FROM homework WHERE course_id = #{courseId}
+    </select>
+
+    <select id="findAllWithCourseInfo" resultMap="WithCourseResultMap">
+        SELECT
+            h.*,
+            c.name AS course_name
+        FROM homework h
+        LEFT JOIN courses c ON h.course_id = c.id
+        ORDER BY h.created_at DESC
+    </select>
+
+</mapper>

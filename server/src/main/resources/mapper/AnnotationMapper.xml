@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.AnnotationMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.Annotation">
+        <id column="id" property="id"/>
+        <result column="lecture_id" property="lectureId"/>
+        <result column="user_id" property="userId"/>
+        <result column="page_num" property="pageNum"/>
+        <result column="content" property="content"/>
+        <result column="position_x" property="positionX"/>
+        <result column="position_y" property="positionY"/>
+        <result column="color" property="color"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    <select id="findById" resultMap="BaseResultMap">SELECT * FROM annotations WHERE id = #{id}</select>
+    <select id="findByLectureId" resultMap="BaseResultMap">SELECT * FROM annotations WHERE lecture_id = #{lectureId}</select>
+    <select id="findByLectureAndUser" resultMap="BaseResultMap">SELECT * FROM annotations WHERE lecture_id = #{lectureId} AND user_id = #{userId}</select>
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.Annotation" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO annotations (lecture_id, user_id, page_num, content, position_x, position_y, color) VALUES (#{lectureId}, #{userId}, #{pageNum}, #{content}, #{positionX}, #{positionY}, #{color})
+    </insert>
+    <delete id="deleteById">DELETE FROM annotations WHERE id = #{id}</delete>
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cloudlecture.platform.mapper.StorageRequestMapper">
+    <resultMap id="BaseResultMap" type="com.cloudlecture.platform.entity.StorageRequest">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="current_capacity" property="currentCapacity"/>
+        <result column="target_capacity" property="targetCapacity"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    <select id="findById" resultMap="BaseResultMap">SELECT * FROM storage_requests WHERE id = #{id}</select>
+    <select id="findAll" resultMap="BaseResultMap">SELECT * FROM storage_requests ORDER BY created_at DESC</select>
+    <select id="findByUserId" resultMap="BaseResultMap">SELECT * FROM storage_requests WHERE user_id = #{userId} ORDER BY created_at DESC</select>
+    <select id="findByStatus" resultMap="BaseResultMap">SELECT * FROM storage_requests WHERE status = #{status} ORDER BY created_at DESC</select>
+    <insert id="insert" parameterType="com.cloudlecture.platform.entity.StorageRequest" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO storage_requests (user_id, current_capacity, target_capacity, reason, status) VALUES (#{userId}, #{currentCapacity}, #{targetCapacity}, #{reason}, #{status})
+    </insert>
+    <update id="update" parameterType="com.cloudlecture.platform.entity.StorageRequest">
+        UPDATE storage_requests SET status = #{status} WHERE id = #{id}
+    </update>
+    
+    <update id="updateStatus">
+        UPDATE storage_requests SET status = #{status} WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">DELETE FROM storage_requests WHERE id = #{id}</delete>
+</mapper>

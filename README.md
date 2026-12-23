@@ -4,6 +4,14 @@
 
 围绕教师发布讲义和作业、学生在线批注与提交、教师复核和反馈，分别提供学生、教师与管理员界面。前端代码在 [web](web/src)，后端代码在 [server](server/src/main/java/com/cloudlecture/platform)。
 
+## 界面预览
+
+> 以下界面由本地 Vite 前端实际运行截取，接口使用演示数据。
+
+| 登录页 | 教师工作台 |
+|---|---|
+| ![登录页](docs/screenshots/login.png) | ![教师工作台](docs/screenshots/teacher-dashboard.png) |
+
 ## 一份作业如何流转
 
 1. 教师发布作业，[通知服务](server/src/main/java/com/cloudlecture/platform/service/WebSocketService.java)通过 STOMP 将新作业消息发送给学生。
